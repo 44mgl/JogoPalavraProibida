@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070a12">
+  <title>Palavra Proibida</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%F0%9F%9A%AB</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+
+    <!-- ================= SETUP ================= -->
+    <section id="tela-setup" class="tela ativa">
+      <div class="setup-conteudo">
+        <header class="marca">
+          <span class="marca-emoji" aria-hidden="true">🚫</span>
+          <h1>Palavra <em>proibida</em></h1>
+          <p class="subtitulo">Descreva a palavra para o seu time <strong>sem falar</strong> nenhuma das palavras proibidas.</p>
+        </header>
+
+        <div class="painel">
+          <div class="grupo">
+            <span class="grupo-label">Tempo por rodada</span>
+            <div class="segmentos" data-config="tempo">
+              <button type="button" data-valor="30">30s</button>
+              <button type="button" data-valor="60">60s</button>
+              <button type="button" data-valor="90">90s</button>
+              <button type="button" data-valor="120">120s</button>
+            </div>
+          </div>
+
+          <div class="grupo">
+            <span class="grupo-label">Times</span>
+            <div class="segmentos" data-config="times">
+              <button type="button" data-valor="2">2</button>
+              <button type="button" data-valor="3">3</button>
+              <button type="button" data-valor="4">4</button>
+            </div>
+          </div>
+
+          <div class="grupo">
+            <span class="grupo-label">Rodadas por time</span>
+            <div class="segmentos" data-config="rodadas">
+              <button type="button" data-valor="1">1</button>
+              <button type="button" data-valor="2">2</button>
+              <button type="button" data-valor="3">3</button>
+            </div>
+          </div>
+
+          <div class="grupo">
+            <span class="grupo-label">Dificuldade</span>
+            <div class="segmentos" data-config="dificuldade">
+              <button type="button" data-valor="todas">Todas</button>
+              <button type="button" data-valor="facil">Fácil</button>
+              <button type="button" data-valor="medio">Médio</button>
+              <button type="button" data-valor="dificil">Difícil</button>
+            </div>
+          </div>
+
+          <div class="grupo">
+            <span class="grupo-label">Som</span>
+            <div class="segmentos" data-config="som">
+              <button type="button" data-valor="true">Ligado</button>
+              <button type="button" data-valor="false">Desligado</button>
+            </div>
+          </div>
+        </div>
+
+        <button id="btn-comecar" class="btn btn-comecar" type="button">Começar o jogo</button>
+
+        <details class="como-jogar">
+          <summary>Como jogar</summary>
+          <ol>
+            <li>Um jogador vira a carta e descreve a palavra do topo.</li>
+            <li>Não pode falar, cantar, soletrar nem escrever nenhuma das palavras proibidas.</li>
+            <li>Se o time acertar, toque em <strong>Acertou</strong> e ganhe 1 ponto.</li>
+            <li>Se travar, toque em <strong>Pular</strong>: a carta vai para o fim do baralho.</li>
+            <li>Quando o tempo acabar, a vez passa para o próximo time.</li>
+            <li>Para pausar ou encerrar antes do fim, toque em <strong>☰</strong> no topo.</li>
+          </ol>
+          <p class="dica-teclado">No computador: <kbd>Espaço</kbd> acerta, <kbd>→</kbd> pula e <kbd>Esc</kbd> pausa o jogo.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ================= JOGO ================= -->
+    <section id="tela-jogo" class="tela">
+      <header class="hud">
+        <div class="hud-linha">
+          <div class="hud-time-bloco">
+            <span class="hud-time" id="hud-time">Time 1</span>
+            <span class="hud-rodada" id="hud-rodada">Rodada 1 de 2</span>
+          </div>
+          <div class="hud-direita">
+            <span class="hud-pontos"><strong id="hud-pontos">0</strong> pts</span>
+            <button id="btn-som" class="btn-icone" type="button" title="Ligar ou desligar o som" aria-label="Ligar ou desligar o som">🔊</button>
+            <button id="btn-encerrar" class="btn-icone" type="button" title="Pausar ou encerrar" aria-label="Pausar ou encerrar o jogo">☰</button>
+          </div>
+        </div>
+
+        <div class="hud-linha hud-linha-timer">
+          <span class="hud-timer"><span id="hud-timer">60</span><small>s</small></span>
+          <div class="barra"><div class="barra-fill" id="barra-fill"></div></div>
+        </div>
+      </header>
+
+      <main class="carta" id="carta">
+        <span class="carta-categoria" id="carta-categoria">Comida</span>
+        <h2 class="carta-palavra" id="carta-palavra">PIZZA</h2>
+        <p class="carta-nao-fale">não fale</p>
+        <ul class="carta-proibidas" id="carta-proibidas"></ul>
+      </main>
+
+      <footer class="acoes">
+        <button id="btn-pular" class="btn btn-pular" type="button">Pular <kbd>→</kbd></button>
+        <button id="btn-acertou" class="btn btn-acertou" type="button">Acertou! <kbd>Espaço</kbd></button>
+      </footer>
+    </section>
+
+    <!-- ================= FIM DA RODADA ================= -->
+    <section id="tela-rodada" class="tela">
+      <div class="resumo">
+        <span class="resumo-emoji" id="resumo-emoji" aria-hidden="true">⏰</span>
+        <p class="resumo-eyebrow">Fim da rodada</p>
+        <h2 id="resumo-time">Time 1</h2>
+        <div class="resumo-pontos">
+          <strong id="resumo-pontos">0</strong>
+          <span id="resumo-pontos-label">pontos</span>
+        </div>
+        <p class="resumo-total" id="resumo-total">Total do time: 0 pontos</p>
+        <div class="resumo-cartas" id="resumo-cartas"></div>
+        <button id="btn-proximo" class="btn btn-comecar" type="button">Próximo time</button>
+        <button id="btn-encerrar-jogo-resumo" class="btn-link" type="button">Encerrar o jogo e ver o placar</button>
+      </div>
+    </section>
+
+    <!-- ================= RESULTADO FINAL ================= -->
+    <section id="tela-final" class="tela">
+      <div class="final">
+        <span class="final-emoji" id="final-emoji" aria-hidden="true">🏆</span>
+        <p class="resumo-eyebrow">Fim de jogo</p>
+        <h2 id="final-titulo">Time 1 venceu!</h2>
+        <ol class="ranking" id="ranking"></ol>
+        <div class="final-acoes">
+          <button id="btn-reiniciar" class="btn btn-comecar" type="button">Jogar de novo</button>
+          <button id="btn-inicio" class="btn btn-secundario" type="button">Voltar ao início</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="contagem" id="contagem" hidden>
+    <span class="contagem-time" id="contagem-time">Time 1</span>
+    <span class="contagem-numero" id="contagem-numero">3</span>
+    <span class="contagem-dica">prepare-se!</span>
+  </div>
+
+  <div class="menu" id="menu" hidden>
+    <div class="menu-caixa" role="dialog" aria-modal="true" aria-labelledby="menu-titulo">
+      <span class="menu-eyebrow">Jogo pausado</span>
+      <h2 id="menu-titulo">O que você quer fazer?</h2>
+      <button id="menu-continuar" class="btn btn-comecar" type="button">Continuar jogando</button>
+      <button id="menu-encerrar-rodada" class="btn btn-menu" type="button">Encerrar esta rodada</button>
+      <button id="menu-encerrar-jogo" class="btn btn-menu-perigo" type="button">Encerrar o jogo e ver o placar</button>
+      <button id="menu-sair" class="btn btn-secundario" type="button">Sair para o início</button>
+    </div>
+  </div>
+
+  <div id="feedback-layer" aria-hidden="true"></div>
+
+  <script src="palavras.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
